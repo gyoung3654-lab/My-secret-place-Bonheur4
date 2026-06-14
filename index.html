@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>민음사 세계문학전집</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@500;700&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#242424;--surface:#2e2e2e;--surface2:#383838;
+  --border:#444;--border2:#555;
+  --text:#e8e8e8;--text2:#a0a0a0;--text3:#5a5a5a;
+  --accent:#c8a96e;--accent2:#e8c98e;
+  --shelf:#1e1e1e;--unread:#3a3a3a;
+}
+html,body{height:100%}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* HEADER */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;background:var(--bg);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20;flex-wrap:wrap;gap:10px}
+.brand-wrap{display:flex;flex-direction:column;gap:1px}
+.brand{font-family:'Pinyon Script',cursive;font-size:36px;letter-spacing:1px;line-height:1.1;color:#c8c8c8;text-shadow:0 1px 3px rgba(0,0,0,.4);user-select:none}
+.brand span{color:#a8a8a8}
+.sub-brand{font-size:10px;color:var(--text3);letter-spacing:2.5px;text-transform:uppercase;padding-left:2px;margin-top:2px}
+.hdr-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.stat-group{display:flex;gap:18px;align-items:center}
+.stat{display:flex;flex-direction:column;align-items:center;gap:1px}
+.stat-num{font-size:20px;font-weight:700;color:var(--accent);line-height:1}
+.stat-label{font-size:10px;color:var(--text3);letter-spacing:.5px;text-transform:uppercase}
+.stat-div{width:1px;height:28px;background:var(--border)}
+.btn{padding:7px 14px;border-radius:3px;border:1px solid var(--border2);background:none;color:var(--text2);font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;letter-spacing:.4px;transition:all .12s;display:flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn-primary{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700}
+.btn-primary:hover{background:var(--accent2);border-color:var(--accent2);color:#111}
+
+/* PROGRESS */
+.progress-bar-wrap{padding:0 32px;background:var(--bg);border-bottom:1px solid var(--border)}
+.progress-bar{height:3px;background:var(--surface)}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s ease}
+
+/* FILTER */
+.filter-bar{padding:9px 32px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.filter-chip{padding:5px 13px;border-radius:3px;border:1px solid var(--border);background:none;color:var(--text3);font-size:11px;font-weight:500;cursor:pointer;font-family:inherit;letter-spacing:.5px;text-transform:uppercase;transition:all .12s}
+.filter-chip:hover{border-color:var(--border2);color:var(--text2)}
+.filter-chip.on{border-color:var(--accent);color:var(--accent);background:rgba(200,169,110,.07)}
+.filter-sep{width:1px;height:18px;background:var(--border);margin:0 4px}
+.search-wrap{margin-left:auto;display:flex;align-items:center;gap:8px}
+.search-input{background:var(--surface);border:1px solid var(--border);border-radius:3px;padding:6px 12px;font-size:12px;color:var(--text);font-family:inherit;width:200px;transition:border-color .12s}
+.search-input:focus{outline:none;border-color:var(--accent)}
+
+/* SHELF */
+.shelf-wrap{padding:32px 28px 80px;max-width:1440px;margin:0 auto}
+.bookshelf-frame{background:var(--shelf);border:1px solid var(--border);border-radius:2px;padding:24px 24px 0;position:relative;box-shadow:0 24px 80px rgba(0,0,0,.7),inset 0 0 60px rgba(0,0,0,.25)}
+.bookshelf-frame::before,.bookshelf-frame::after{content:'';position:absolute;top:0;bottom:0;width:18px;background:var(--surface);border:1px solid var(--border)}
+.bookshelf-frame::before{left:0;border-radius:2px 0 0 2px}
+.bookshelf-frame::after{right:0;border-radius:0 2px 2px 0}
+.library{display:flex;flex-wrap:wrap;align-content:flex-start;gap:0 5px;padding:0 4px;--bh:180px;--gap:46px;row-gap:var(--gap);background-image:repeating-linear-gradient(to bottom,transparent 0px,transparent calc(var(--bh) + 10px),var(--surface) calc(var(--bh) + 10px),var(--surface) calc(var(--bh) + 16px),var(--surface2) calc(var(--bh) + 16px),var(--surface2) calc(var(--bh) + 18px),var(--surface) calc(var(--bh) + 18px),var(--surface) calc(var(--bh) + var(--gap)))}
+
+/* BOOK SPINE */
+.book{position:relative;height:var(--bh);flex-shrink:0;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;transform-origin:bottom center;transform:rotate(var(--tilt,0deg));transition:transform .18s ease,filter .18s ease}
+.book:hover{transform:translateY(-13px) rotate(var(--tilt,0deg));filter:brightness(1.3)}
+.book.unread .spine{background:var(--unread) !important}
+.book.unread .vtitle{color:rgba(255,255,255,.3)}
+.book.unread .num-lbl{color:rgba(255,255,255,.18)}
+.spine{position:relative;width:100%;border-radius:1px 1px 0 0;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:2px 0 4px rgba(0,0,0,.5),-1px 0 2px rgba(255,255,255,.04) inset}
+.num-lbl{position:absolute;top:7px;left:0;right:0;text-align:center;font-size:9px;letter-spacing:.8px;color:rgba(255,255,255,.45);font-weight:500;z-index:1}
+.vtitle{writing-mode:vertical-rl;text-orientation:mixed;color:rgba(255,255,255,.88);font-family:'Noto Sans KR',sans-serif;font-weight:500;letter-spacing:2px;max-height:78%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.5);padding-top:22%;position:relative;z-index:1}
+
+/* ADD SLOT */
+.add-slot{height:var(--bh);width:52px;flex-shrink:0;border:1.5px dashed var(--border2);border-radius:1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--text3);cursor:pointer;transition:all .15s;font-size:10px;letter-spacing:.3px}
+.add-slot:hover{border-color:var(--accent);color:var(--accent)}
+.add-slot .plus{font-size:20px;line-height:1;font-weight:200}
+
+/* EMPTY */
+.empty-msg{display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--text3);padding:60px;text-align:center;font-size:13px}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:50;padding:16px;backdrop-filter:blur(4px)}
+.overlay.show{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:6px;width:100%;max-width:440px;max-height:90vh;overflow-y:auto;box-shadow:0 32px 80px rgba(0,0,0,.7)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:15px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:2}
+.modal-head h2{font-size:12px;font-weight:500;color:var(--text);letter-spacing:1px;text-transform:uppercase}
+.modal-x{background:none;border:none;font-size:16px;color:var(--text3);cursor:pointer;width:28px;height:28px;border-radius:3px;display:flex;align-items:center;justify-content:center;transition:all .12s}
+.modal-x:hover{background:var(--surface2);color:var(--text)}
+.modal-body{padding:18px 20px 22px}
+
+/* detail modal */
+.d-head{display:flex;gap:16px;margin-bottom:18px}
+.cover-box{width:90px;height:136px;border-radius:2px;flex-shrink:0;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.5);position:relative}
+.cover-box img{width:100%;height:100%;object-fit:cover;display:block}
+.cover-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font-size:11px;color:rgba(255,255,255,.5);line-height:1.4}
+.d-meta{flex:1;min-width:0}
+.d-num{font-size:10px;color:var(--text3);letter-spacing:2px;margin-bottom:5px;text-transform:uppercase}
+.d-title{font-family:'Noto Serif KR',serif;font-weight:700;font-size:16px;color:var(--text);line-height:1.4;margin-bottom:5px}
+.d-author{font-size:12px;color:var(--text3);letter-spacing:.3px;margin-bottom:12px}
+.stars{display:flex;gap:4px}
+.star{font-size:22px;cursor:pointer;color:var(--border2);transition:color .1s;line-height:1;user-select:none}
+.star.lit{color:var(--accent)}
+.fg{margin-bottom:13px}
+.fl{font-size:10px;color:var(--text3);margin-bottom:5px;display:block;font-weight:500;letter-spacing:.7px;text-transform:uppercase}
+.fi,.fta,.fsel{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:3px;padding:8px 11px;font-size:13px;color:var(--text);font-family:inherit;transition:border-color .12s}
+.fi:focus,.fta:focus,.fsel:focus{outline:none;border-color:var(--accent)}
+.fta{min-height:70px;resize:vertical;line-height:1.6}
+.fsel{appearance:none;-webkit-appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235a5a5a'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+.btn-row{display:flex;gap:8px;margin-top:4px}
+.btn-full{flex:1;padding:10px;border:none;border-radius:3px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;letter-spacing:.4px;transition:all .12s}
+.btn-accent{background:var(--accent);color:#111}
+.btn-accent:hover{background:var(--accent2)}
+.btn-ghost{background:none;color:var(--text3);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--border2);color:var(--text)}
+.btn-danger{background:none;color:#c0392b;border:1px solid #c0392b}
+.btn-danger:hover{background:#2a1010}
+
+/* add form tabs */
+.add-tabs{display:flex;border-bottom:1px solid var(--border)}
+.add-tab{flex:1;padding:11px;background:none;border:none;cursor:pointer;font-family:inherit;font-size:11px;color:var(--text3);border-bottom:2px solid transparent;font-weight:500;transition:all .12s;letter-spacing:.5px;text-transform:uppercase}
+.add-tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.add-tab:hover:not(.on){color:var(--text)}
+.add-tab-content{display:none}
+.add-tab-content.on{display:block}
+.sr-list{display:flex;flex-direction:column;gap:6px;max-height:280px;overflow-y:auto;margin-top:10px}
+.sr-item{display:flex;gap:10px;border:1px solid var(--border);border-radius:3px;padding:8px;cursor:pointer;transition:all .12s;align-items:center}
+.sr-item:hover{border-color:var(--border2);background:var(--surface2)}
+.sr-cover{width:38px;height:56px;border-radius:2px;object-fit:cover;background:var(--surface2);flex-shrink:0}
+.sr-info{flex:1;min-width:0}
+.sr-title{font-size:13px;font-weight:500;color:var(--text);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sr-sub{font-size:10px;color:var(--text3);margin-top:2px;letter-spacing:.3px}
+.note{font-size:11px;color:var(--text3);background:var(--surface2);border:1px solid var(--border);border-radius:3px;padding:10px 12px;line-height:1.7;margin-top:8px}
+.note a{color:var(--accent);cursor:pointer}
+.dr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+@media(max-width:640px){
+  .hdr{padding:12px 14px}.filter-bar{padding:8px 14px}.shelf-wrap{padding:16px 8px 60px}
+  .bookshelf-frame{padding:14px 10px 0}.library{--bh:150px;--gap:40px;gap:0 3px}.brand{font-size:26px}
+  .stat-div,.stat:last-child{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="hdr">
+    <div class="brand-wrap">
+      <div class="brand">My Book <span>Self</span></div>
+      <div class="sub-brand">민음사 세계문학전집</div>
+    </div>
+    <div class="hdr-right">
+      <div class="stat-group">
+        <div class="stat"><div class="stat-num" id="readCnt">0</div><div class="stat-label">읽음</div></div>
+        <div class="stat-div"></div>
+        <div class="stat"><div class="stat-num" id="totalCnt">0</div><div class="stat-label">전체</div></div>
+        <div class="stat-div"></div>
+        <div class="stat"><div class="stat-num" id="pctCnt">0%</div><div class="stat-label">완독률</div></div>
+      </div>
+      <button class="btn btn-primary" id="btnAddBook">＋ 신간 추가</button>
+    </div>
+  </header>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-chip on" data-f="all">전체</button>
+    <button class="filter-chip" data-f="read">읽음</button>
+    <button class="filter-chip" data-f="unread">안 읽음</button>
+    <div class="filter-sep"></div>
+    <button class="filter-chip" data-f="custom">추가한 신간</button>
+    <div class="search-wrap">
+      <input class="search-input" id="searchInput" placeholder="제목 또는 저자 검색..." type="search">
+    </div>
+  </div>
+
+  <div class="shelf-wrap">
+    <div class="bookshelf-frame">
+      <div class="library" id="library"></div>
+    </div>
+    <div class="empty-msg" id="emptyMsg">
+      <div style="font-size:28px;opacity:.15">◫</div>
+      <div>검색 결과가 없습니다</div>
+    </div>
+  </div>
+</div>
+
+<!-- 상세 모달 -->
+<div class="overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="m-series">세계문학전집</h2>
+      <button class="modal-x" id="closeDetail">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="d-head">
+        <div class="cover-box" id="coverBox">
+          <div class="cover-ph" id="coverPh"></div>
+        </div>
+        <div class="d-meta">
+          <div class="d-num" id="m-num"></div>
+          <div class="d-title" id="m-title"></div>
+          <div class="d-author" id="m-author"></div>
+          <div class="stars" id="m-stars"></div>
+        </div>
+      </div>
+      <div class="fg">
+        <label class="fl">한줄평 / 메모</label>
+        <textarea class="fta" id="m-memo" placeholder="이 책에 대한 생각을 남겨보세요..."></textarea>
+      </div>
+      <button class="btn-full btn-accent" id="btnSave" style="width:100%;margin-bottom:8px">저장</button>
+      <div class="btn-row">
+        <button class="btn-full btn-ghost" id="btnToggle">읽음으로 표시 ✓</button>
+        <button class="btn-full btn-danger" id="btnDelCustom" style="display:none">삭제</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 신간 추가 모달 -->
+<div class="overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>신간 추가</h2>
+      <button class="modal-x" id="closeAdd">✕</button>
+    </div>
+    <div class="add-tabs">
+      <button class="add-tab on" data-at="search">알라딘 검색</button>
+      <button class="add-tab" data-at="manual">직접 입력</button>
+    </div>
+    <div class="modal-body">
+      <div class="add-tab-content on" id="at-search">
+        <div style="display:flex;gap:8px">
+          <input class="fi" id="aladinQ" placeholder="책 제목 또는 저자" style="flex:1">
+          <button class="btn btn-primary" id="btnSearch">검색</button>
+        </div>
+        <div class="sr-list" id="srList"></div>
+        <div class="note" id="apiNote" style="margin-top:10px"></div>
+      </div>
+      <div class="add-tab-content" id="at-manual">
+        <div class="fg"><label class="fl">전집 번호 *</label><input class="fi" id="a-num" type="number" placeholder="예: 497"></div>
+        <div class="fg"><label class="fl">제목 *</label><input class="fi" id="a-title" placeholder="책 제목"></div>
+        <div class="fg"><label class="fl">저자</label><input class="fi" id="a-author" placeholder="저자명"></div>
+        <div class="fg"><label class="fl">ISBN (표지 자동 로드)</label><input class="fi" id="a-isbn" placeholder="9788937464997" inputmode="numeric"></div>
+        <button class="btn-full btn-accent" id="btnManualAdd" style="margin-top:4px">책장에 추가</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- API 키 모달 -->
+<div class="overlay" id="keyModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>알라딘 API 키 설정</h2>
+      <button class="modal-x" id="closeKey">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="note" style="margin-bottom:14px">
+        검색 기능을 쓰려면 <b>알라딘 TTBKey</b>가 필요합니다.<br><br>
+        1. <a href="https://www.aladin.co.kr/ttb/wblog_manage.aspx" target="_blank">알라딘 TTB API 관리 페이지</a>에서 키 확인<br>
+        2. 아래에 입력 후 저장
+      </div>
+      <div class="fg"><label class="fl">TTBKey</label><input class="fi" id="ttbInput" placeholder="ttbXXXXXXXXXX"></div>
+      <button class="btn-full btn-accent" id="btnSaveKey" style="margin-top:4px">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const BASE_BOOKS=[{"num":1,"title":"변신이야기1","author":"오비디우스","isbn":"9788937460012"},{"num":2,"title":"변신이야기2","author":"오비디우스","isbn":"9788937460029"},{"num":3,"title":"햄릿","author":"윌리엄 셰익스피어","isbn":"9788937460036"},{"num":4,"title":"변신,시골의사","author":"프란츠 카프카","isbn":"9788937460043"},{"num":5,"title":"동물농장","author":"조지 오웰","isbn":"9788937460050"},{"num":6,"title":"허클베리핀의 모험","author":"마크 트웨인","isbn":"9788937460067"},{"num":7,"title":"암흑의 핵심","author":"조지프 콘래드","isbn":"9788937460074"},{"num":8,"title":"토니오크뢰거트리스탄외","author":"토마스 만","isbn":"9788937460081"},{"num":9,"title":"문학이란무엇인가","author":"토마스 만","isbn":"9788937460098"},{"num":10,"title":"한국단편문학선1","author":"김동인, 현진건, 이광수, 나도향, 최서해, 채만식, 이상, 이효석, 이태준, 정비석, 염상섭 , 이남호, 김유정","isbn":"9788937460104"},{"num":11,"title":"인간의 굴레에서1","author":"서머싯 몸","isbn":"9788937460111"},{"num":12,"title":"인간의 굴레에서2","author":"서머싯 몸","isbn":"9788937460128"},{"num":13,"title":"이반 데니 소비치의 수용소 하루","author":"알렉산드르 솔제니친","isbn":"9788937460135"},{"num":14,"title":"너새니얼 호손 단편선","author":"너새니얼 호손","isbn":"9788937460142"},{"num":15,"title":"나의 미카엘","author":"아모스 오즈","isbn":"9788937460159"},{"num":16,"title":"중국신화전설1","author":"위앤커","isbn":"9788937460166"},{"num":17,"title":"중국신화전설2","author":"위앤커","isbn":"9788937460173"},{"num":18,"title":"고리오 영감","author":"오노레 드 발자크","isbn":"9788937460180"},{"num":19,"title":"파리대왕","author":"윌리엄 골딩","isbn":"9788937460197"},{"num":20,"title":"한국문학단편선2","author":"김동리, 황순원, 오영수, 손창섭, 정한숙, 이호철, 장용학, 서기원, 박경리, 강신재, 선우휘","isbn":"9788937460203"},{"num":21,"title":"파우스트1","author":"요한 볼프강 폰 괴테","isbn":"9788937460210"},{"num":22,"title":"파우스트2","author":"요한 볼프강 폰 괴테","isbn":"9788937460227"},{"num":23,"title":"빌헬름 마이스터의 수업시대1","author":"요한 볼프강 폰 괴테","isbn":"9788937460234"},{"num":24,"title":"빌헬름 마이스터의 수업시대 2","author":"요한 볼프강 폰 괴테","isbn":"9788937460241"},{"num":25,"title":"젊은 베르테르의슬픔","author":"요한 볼프강 폰 괴테","isbn":"9788937460258"},{"num":26,"title":"이피게니에 스텔라","author":"요한 볼프강 폰 괴테","isbn":"9788937460265"},{"num":27,"title":"세계문학전집27[다섯째아이]","author":"도리스 레싱","isbn":"9788937460272"},{"num":28,"title":"세계문학전집28[삶의한가운데]","author":"루이제 린저","isbn":"9788937460289"},{"num":29,"title":"세계문학전집29[농담]","author":"밀란 쿤데라","isbn":"9788937460296"},{"num":30,"title":"세계문학전집30[야성의 부름]","author":"잭 런던","isbn":"9788937426926"},{"num":31,"title":"세계문학전집31[아메리칸]","author":"헨리 제임스","isbn":"9788937460319"},{"num":32,"title":"세계문학전집32[양철북1]","author":"귄터 그라스","isbn":"9788937460326"},{"num":33,"title":"세계문학전집33[양철북2]","author":"귄터 그라스","isbn":"9788937460333"},{"num":34,"title":"세계문학전집34[백년의 고독1]","author":"가브리엘 가르시아 마르케스","isbn":"9788937460340"},{"num":35,"title":"세계문학전집35[백년의 고독2]","author":"가브리엘 가르시아 마르케스","isbn":"9788937460357"},{"num":36,"title":"세계문학전집36[마담 보바리]","author":"귀스타브 플로베르","isbn":"9788937460364"},{"num":37,"title":"세계문학전집37[거미여인의 키스]","author":"마누엘 푸익","isbn":"9788937460371"},{"num":38,"title":"세계문학전집38[달과 6펜스]","author":"서머싯 몸","isbn":"9788937460388"},{"num":39,"title":"폴란드의 풍차","author":"장 지오노","isbn":"9788937460395"},{"num":40,"title":"독일어시간 1","author":"지그프리트 렌츠","isbn":"9788937460401"},{"num":41,"title":"독일어시간 2","author":"지그프리트 렌츠","isbn":"9788937460418"},{"num":42,"title":"세계문학전집42[말테의 수기]","author":"라이너 마리아 릴케","isbn":"9788937425370"},{"num":43,"title":"고도를기다리며","author":"사뮈엘 베케트","isbn":"9788937460432"},{"num":44,"title":"세계문학전집44[데미안]","author":"헤르만 헤세","isbn":"9788937460449"},{"num":45,"title":"세계문학전집45[젊은예술가의초상]","author":"제임스 조이스","isbn":"9788937460456"},{"num":46,"title":"세계문학전집46[카탈로니아 찬가]","author":"조지 오웰","isbn":"9788937460463"},{"num":47,"title":"세계문학전집47[호밀밭의 파수꾼]","author":"제롬 데이비드 샐린저","isbn":"9788937460470"},{"num":48,"title":"세계문학전집48[파르마의수도원1]","author":"스탕달","isbn":"9788937460487"},{"num":49,"title":"세계문학전집49[파르마의수도원2]","author":"스탕달","isbn":"9788937460494"},{"num":50,"title":"세계문학전집50[수레바퀴 아래서]","author":"헤르만 헤세","isbn":"9788937460500"},{"num":51,"title":"세계문학전집51[내 이름은 빨강1]","author":"오르한 파묵","isbn":"9788937479793"},{"num":52,"title":"세계문학전집52[내 이름은 빨강2]","author":"오르한 파묵","isbn":"9788937479809"},{"num":53,"title":"세계문학전집53[오셀로]","author":"윌리엄 셰익스피어","isbn":"9788937460531"},{"num":54,"title":"세계문학전집54[조서]","author":"르 클레지오","isbn":"9788937460548"},{"num":55,"title":"세계문학전집55[모래의 여자]","author":"아베 코보","isbn":"9788937460555"},{"num":56,"title":"세계문학전집56[1.부덴브로크가의 사람들]","author":"토마스 만","isbn":"9788937460562"},{"num":57,"title":"세계문학전집57[2.부덴브로크가의 사람들]","author":"토마스 만","isbn":"9788937460579"},{"num":58,"title":"세계문학전집58[싯다르타]","author":"헤르만 헤세","isbn":"9788937460586"},{"num":59,"title":"세계문학전집59[아들과 연인1]","author":"D. H. 로렌스","isbn":"9788937460593"},{"num":60,"title":"세계문학전집60[아들과 연인2]","author":"D. H. 로렌스","isbn":"9788937460609"},{"num":61,"title":"세계문학전집61[설국]","author":"가와바타 야스나리","isbn":"9788937460616"},{"num":62,"title":"세계문학전집62[벨킨이야기 스페이드 여왕]","author":"알렉산드르 푸슈킨","isbn":"9788937460623"},{"num":63,"title":"세계문학전집63[넙치1]","author":"귄터 그라스","isbn":"9788937460630"},{"num":64,"title":"세계문학전집64[넙치2]","author":"귄터 그라스","isbn":"9788937460647"},{"num":65,"title":"세계문학전집65[소망 없는 불행]","author":"페터 한트케","isbn":"9788937460654"},{"num":66,"title":"세계문학전집66[나르치스와 골드문트]","author":"헤르만 헤세","isbn":"9788937460661"},{"num":67,"title":"세계문학전집67[황야의 이리]","author":"헤르만 헤세","isbn":"9788937460678"},{"num":68,"title":"세계문학전집68[페테르부르크 이야기]","author":"니콜라이 고골","isbn":"9788937460685"},{"num":69,"title":"세계문학전집69[밤으로의 긴 여로]","author":"유진 오닐","isbn":"9788937460692"},{"num":70,"title":"세계문학전집70[체호프 단편선]","author":"안톤 체호프","isbn":"9788937460708"},{"num":71,"title":"세계문학전집71[버스 정류장]","author":"가오싱젠","isbn":"9788937460715"},{"num":72,"title":"세계문학전집72[구운몽]","author":"김만중","isbn":"9788937460722"},{"num":73,"title":"세계문학전집73[대머리 여가수]","author":"외젠 이오네스코","isbn":"9788937460739"},{"num":74,"title":"세계문학전집74[이솝우화집]","author":"이솝","isbn":"9788937460746"},{"num":75,"title":"세계문학전집75[위대한 개츠비]","author":"F. 스콧 피츠제럴드","isbn":"9788937460753"},{"num":76,"title":"세계문학전집76[푸른꽃]","author":"노발리스","isbn":"9788937460760"},{"num":77,"title":"세계문학전집77[1984]","author":"조지 오웰","isbn":"9788937460777"},{"num":78,"title":"세계문학전집78[영혼의 집1]","author":"이사벨 아옌데","isbn":"9788937460784"},{"num":79,"title":"세계문학전집79[영혼의 집2]","author":"이사벨 아옌데","isbn":"9788937460791"},{"num":80,"title":"세계문학전집80[첫사랑]","author":"이반 세르게예비치 투르게네프","isbn":"9788937460807"},{"num":81,"title":"세계문학전집81[내가 죽어 누워 있을 때]","author":"윌리엄 포크너","isbn":"9788937460814"},{"num":82,"title":"세계문학전집82[런던 스케치]","author":"도리스 레싱","isbn":"9788937460821"},{"num":83,"title":"세계문학전집83[팡세]","author":"파스칼","isbn":"9788937460838"},{"num":84,"title":"세계문학전집84[질투]","author":"로브그리예","isbn":"9788937460845"},{"num":85,"title":"세계문학전집85[채털리부인의 연인1]","author":"D. H. 로렌스","isbn":"9788937460852"},{"num":86,"title":"세계문학전집86[채털리부인의 연인2]","author":"D. H. 로렌스","isbn":"9788937460869"},{"num":87,"title":"세계문학전집87[그후]","author":"나쓰메 소세키","isbn":"9788937460876"},{"num":88,"title":"세계문학전집88[오만과 편견]","author":"제인 오스틴","isbn":"9788937460883"},{"num":89,"title":"세계문학전집89.[부활1]","author":"레프 니콜라예비치 톨스토이","isbn":"9788937443664"},{"num":90,"title":"세계문학전집90.[부활2]","author":"레프 니콜라예비치 톨스토이","isbn":"9788937443671"},{"num":91,"title":"세계문학전집91.[방드르디,태평양의 끝]","author":"미셸 투르니에","isbn":"9788937460913"},{"num":92,"title":"세계문학전집92[미겔 스트리트]","author":"V. S. 나이폴","isbn":"9788937460920"},{"num":93,"title":"세계문학전집93[페드로 파라모]","author":"후안 룰포","isbn":"9788937460937"},{"num":94,"title":"세계문학전집94.[차라투스트라는 이렇게 말했다]","author":"프리드리히 니체","isbn":"9788937460944"},{"num":95,"title":"세계문학전집95[적과 흑1.]","author":"스탕달","isbn":"9788937460951"},{"num":96,"title":"세계문학전집96[적과 흑2.]","author":"스탕달","isbn":"9788937460968"},{"num":97,"title":"세계문학전집97[콜레라시대의 사랑 1]","author":"가브리엘 가르시아 마르케스","isbn":"9788937460975"},{"num":98,"title":"세계문학전집98[콜레라시대의 사랑 2]","author":"가브리엘 가르시아 마르케스","isbn":"9788937460982"},{"num":99,"title":"세계문학전집99[맥베스]","author":"윌리엄 셰익스피어","isbn":"9788937460999"},{"num":100,"title":"세계문학전집100[춘향전]","author":"송성욱","isbn":"9788937461002"},{"num":101,"title":"세계문학전집101[페르디두르케]","author":"비톨트 곰브로비치","isbn":"9788937461019"},{"num":102,"title":"세계문학전집102[포르노그라피아]","author":"비톨트 곰브로비치","isbn":"9788937461026"},{"num":103,"title":"세계문학전집103[인간 실격]","author":"다자이 오사무","isbn":"9788937461033"},{"num":104,"title":"세계문학전집104[네루다의 우편배달부]","author":"안토니오 스카르메타","isbn":"9788937461040"},{"num":105,"title":"세계문학전집105[이탈리아 기행1]","author":"요한 볼프강 폰 괴테","isbn":"9788937461057"},{"num":106,"title":"세계문학전집106[이탈리아 기행2]","author":"요한 볼프강 폰 괴테","isbn":"9788937461064"},{"num":107,"title":"세계문학전집107[나무 위의 남작]","author":"이탈로 칼비노","isbn":"9788937461071"},{"num":108,"title":"세계문학전집108[달콤 쌉싸름한 초콜릿]","author":"라우라 에스키벨","isbn":"9788937461088"},{"num":109,"title":"세계문학전집109[제인 에어1]","author":"샬럿 브론테","isbn":"9788937461095"},{"num":110,"title":"세계문학전집110[제인 에어2]","author":"샬럿 브론테","isbn":"9788937461101"},{"num":111,"title":"세계문학전집111[크눌프]","author":"헤르만 헤세","isbn":"9788937461118"},{"num":112,"title":"세계문학전집112[시계태엽 오렌지]","author":"앤서니 버지스","isbn":"9788937461125"},{"num":113,"title":"세계문학전집113[파리의 노트르담1.]","author":"빅토르 위고","isbn":"9788937461132"},{"num":114,"title":"세계문학전집114[파리의 노트르담2.]","author":"빅토르 위고","isbn":"9788937461149"},{"num":115,"title":"세계문학전집115[새로운 인생(단테)]","author":"단테 알리기에리, 단테 가브리엘 로세티","isbn":"9788937461156"},{"num":116,"title":"세계문학전집116[로드 짐1.]","author":"조지프 콘래드","isbn":"9788937461163"},{"num":117,"title":"세계문학전집117[로드 짐2.]","author":"조지프 콘래드","isbn":"9788937461170"},{"num":118,"title":"세계문학전집118[폭풍의 언덕]","author":"에밀리 브론테","isbn":"9788937461187"},{"num":119,"title":"세계문학전집119[텔크테에서의 만남]","author":"귄터 그라스","isbn":"9788937461194"},{"num":120,"title":"세계문학전집120[검찰관]","author":"니콜라이 고골","isbn":"9788937461200"},{"num":121,"title":"세계문학전집121[안개]","author":"미겔 데 우나무노","isbn":"9788937461217"},{"num":122,"title":"세계문학전집122[나사의 회전]","author":"헨리 제임스","isbn":"9788937461224"},{"num":123,"title":"세계문학전집123[피츠제럴드 단편선]","author":"F. 스콧 피츠제럴드","isbn":"9788937461231"},{"num":124,"title":"세계문학전집124[목화밭의 고독 속에서]","author":"베르나르마리 콜테스","isbn":"9788937461248"},{"num":125,"title":"세계문학전집125[돼지꿈]","author":"황석영","isbn":"9788937461255"},{"num":126,"title":"세계문학전집126[라셀라스]","author":"새뮤얼 존슨","isbn":"9788937461262"},{"num":127,"title":"세계문학전집127[리어왕]","author":"윌리엄 셰익스피어","isbn":"9788937461279"},{"num":128,"title":"세계문학전집128[쿠오 바디스(1)]","author":"헨릭 시엔키에비츠","isbn":"9788937461286"},{"num":129,"title":"세계문학전집129[쿠오 바디스(2)]","author":"헨릭 시엔키에비츠","isbn":"9788937461293"},{"num":130,"title":"세계문학전집130[자기만의 방·3기니]","author":"버지니아 울프","isbn":"9788937461309"},{"num":131,"title":"세계문학전집131[시르트의 바닷가]","author":"쥘리앙 그라크","isbn":"9788937461316"},{"num":132,"title":"세계문학전집132[이성과 감성]","author":"제인 오스틴","isbn":"9788937461323"},{"num":133,"title":"세계문학전집133[바덴바덴에서의 여름]","author":"레오니드 치프킨","isbn":"9788937461330"},{"num":134,"title":"새로운 인생[파묵]","author":"오르한 파묵","isbn":"9788937461347"},{"num":135,"title":"세계문학전집135[무지개1.]","author":"D. H. 로렌스","isbn":"9788937461354"},{"num":136,"title":"세계문학전집136[무지개2.]","author":"D. H. 로렌스","isbn":"9788937461361"},{"num":137,"title":"세계문학전집137[인생의 베일]","author":"서머싯 몸","isbn":"9788937461378"},{"num":138,"title":"세계문학전집138[보이지 않는 도시들]","author":"이탈로 칼비노","isbn":"9788937461385"},{"num":139,"title":"세계문학전집139[연초 도매상1.]","author":"존 바스","isbn":"9788937461392"},{"num":140,"title":"세계문학전집140[연초 도매상2.]","author":"존 바스","isbn":"9788937461408"},{"num":141,"title":"세계문학전집141[연초 도매상3.]","author":"존 바스","isbn":"9788937461415"},{"num":142,"title":"세계문학전집142[플로스 강의 물방앗간1.]","author":"조지 엘리엇","isbn":"9788937461422"},{"num":143,"title":"세계문학전집143[플로스 강의 물방앗간2.]","author":"조지 엘리엇","isbn":"9788937461439"},{"num":144,"title":"세계문학전집144[연인]","author":"마르그리트 뒤라스","isbn":"9788937461446"},{"num":145,"title":"세계문학전집145[이름 없는 주드1]","author":"토머스 하디","isbn":"9788937461453"},{"num":146,"title":"세계문학전집146[이름 없는 주드2]","author":"토머스 하디","isbn":"9788937461460"},{"num":147,"title":"세계문학전집147[제49호 품목의 경매]","author":"토머스 핀천","isbn":"9788937461477"},{"num":148,"title":"세계문학전집148[성역]","author":"윌리엄 포크너","isbn":"9788937461484"},{"num":149,"title":"세계문학전집149[무진기행]","author":"김승옥","isbn":"9788937461491"},{"num":150,"title":"세계문학전집150[신곡(지옥)]","author":"단테 알리기에리","isbn":"9788937461507"},{"num":151,"title":"세계문학전집151[신곡(연옥)]","author":"단테 알리기에리","isbn":"9788937461514"},{"num":152,"title":"세계문학전집152[신곡(천국)]","author":"단테 알리기에리","isbn":"9788937461521"},{"num":153,"title":"세계문학전집153[구덩이]","author":"안드레이 플라토노프","isbn":"9788937461538"},{"num":154,"title":"세계문학전집154[1.카라마조프 가의 형제들]","author":"표도르 도스토옙스키","isbn":"9788937461545"},{"num":155,"title":"세계문학전집155[2.카라마조프 가의 형제들]","author":"표도르 도스토옙스키","isbn":"9788937461552"},{"num":156,"title":"세계문학전집156[3.카라마조프 가의 형제들]","author":"표도르 도스토옙스키","isbn":"9788937461569"},{"num":157,"title":"세계문학전집157[지상의 양식]","author":"앙드레 지드","isbn":"9788937461576"},{"num":158,"title":"세계문학전집158[밤의 군대들]","author":"노먼 메일러","isbn":"9788937461583"},{"num":159,"title":"세계문학전집159[주홍 글자]","author":"너새니얼 호손","isbn":"9788937461590"},{"num":160,"title":"세계문학전집160[깊은 강]","author":"엔도 슈사쿠","isbn":"9788937461606"},{"num":161,"title":"세계문학전집161[욕망이라는 이름의 전차]","author":"테네시 윌리엄스","isbn":"9788937461613"},{"num":162,"title":"세계문학전집162[마사 퀘스트]","author":"도리스 레싱","isbn":"9788937461620"},{"num":163,"title":"세계문학전집163[운명의 딸1.]","author":"이사벨 아옌데","isbn":"9788937461637"},{"num":164,"title":"세계문학전집164[운명의 딸2.]","author":"이사벨 아옌데","isbn":"9788937461644"},{"num":165,"title":"세계문학전집165[모렐의 발명]","author":"아돌포 비오이 카사레스","isbn":"9788937461651"},{"num":166,"title":"세계문학전집166[삼국유사]","author":"일연","isbn":"9788937461668"},{"num":167,"title":"세계문학전집167[풀잎은 노래한다]","author":"도리스 레싱","isbn":"9788937461675"},{"num":168,"title":"세계문학전집168[파리의 우울]","author":"보들레르","isbn":"9788937461682"},{"num":169,"title":"세계문학전집169[포스트맨은 벨을 두 번 울린다]","author":"제임스 M. 케인","isbn":"9788937461699"},{"num":170,"title":"세계문학전집170[썩은 잎]","author":"가브리엘 가르시아 마르케스","isbn":"9788937433832"},{"num":171,"title":"세계문학전집171[모든 것이 산산이 부서지다]","author":"치누아 아체베","isbn":"9788937461712"},{"num":172,"title":"세계문학전집172[한여름 밤의 꿈]","author":"윌리엄 셰익스피어","isbn":"9788937461729"},{"num":173,"title":"세계문학전집173[로미오와 줄리엣]","author":"윌리엄 셰익스피어","isbn":"9788937461736"},{"num":174,"title":"세계문학전집174[분노의 포도(1)]","author":"존 스타인벡","isbn":"9788937461743"},{"num":175,"title":"세계문학전집175[분노의 포도(2)]","author":"존 스타인벡","isbn":"9788937461750"},{"num":176,"title":"세계문학전집176[괴테와의 대화(1)]","author":"요한 페터 에커만","isbn":"9788937461767"},{"num":177,"title":"세계문학전집177[괴테와의 대화(2)]","author":"요한 페터 에커만","isbn":"9788937461774"},{"num":178,"title":"세계문학전집178[그물을 헤치고]","author":"아이리스 머독","isbn":"9788937461781"},{"num":179,"title":"세계문학전집179[브람스를 좋아하세요...]","author":"프랑수아즈 사강","isbn":"9788937461798"},{"num":180,"title":"세계문학전집180[카타리나 블룸의 잃어버린 명예]","author":"하인리히 뵐","isbn":"9788937461804"},{"num":181,"title":"세계문학전집181[에덴의 동쪽1]","author":"존 스타인벡","isbn":"9788937461811"},{"num":182,"title":"세계문학전집182[에덴의 동쪽2]","author":"존 스타인벡","isbn":"9788937461828"},{"num":183,"title":"세계문학전집183[순수의 시대]","author":"이디스 워튼","isbn":"9788937461835"},{"num":184,"title":"세계문학전집184[도둑 일기]","author":"장 주네","isbn":"9788937461842"},{"num":185,"title":"세계문학전집185[나자]","author":"앙드레 브르통","isbn":"9788937461859"},{"num":186,"title":"세계문학전집186[캐치22 (1)]","author":"조지프 헬러","isbn":"9788937461866"},{"num":187,"title":"세계문학전집187[캐치22 (2)]","author":"조지프 헬러","isbn":"9788937461873"},{"num":188,"title":"세계문학전집188[숄로호프 단편선]","author":"미하일 알렉산드로비치 숄로호프","isbn":"9788937461880"},{"num":189,"title":"세계문학전집189[말]","author":"장폴 사르트르","isbn":"9788937461897"},{"num":190,"title":"세계문학전집190[1.보이지 않는 인간]","author":"조영환","isbn":"9788937461903"},{"num":191,"title":"세계문학전집191[2.보이지 않는 인간]","author":"조영환","isbn":"9788937461910"},{"num":192,"title":"세계문학전집192[왑샷 가문 연대기]","author":"존 치버","isbn":"9788937461927"},{"num":193,"title":"세계문학전집193[왑샷 가문 몰락기]","author":"존 치버","isbn":"9788937461934"},{"num":194,"title":"세계문학전집194[필립과 다른 사람들]","author":"세스 노터봄","isbn":"9788937461941"},{"num":195,"title":"세계문학전집195[1.하드리아누스 황제의 회상록]","author":"마르그리트 유르스나르","isbn":"9788937461958"},{"num":196,"title":"세계문학전집196[2.하드리아누스 황제의 회상록]","author":"마르그리트 유르스나르","isbn":"9788937461965"},{"num":197,"title":"세계문학전집197[소피의 선택1]","author":"윌리엄 스타이런","isbn":"9788937461972"},{"num":198,"title":"세계문학전집198[소피의 선택2]","author":"윌리엄 스타이런","isbn":"9788937461989"},{"num":199,"title":"세계문학전집199[2.피츠제럴드 단편선]","author":"F. 스콧 피츠제럴드","isbn":"9788937461996"},{"num":200,"title":"세계문학전집200[홍길동전]","author":"허균","isbn":"9788937462009"},{"num":201,"title":"세계문학전집201[요술 부지깽이]","author":"로버트 쿠버","isbn":"9788937462016"},{"num":202,"title":"세계문학전집202[북호텔]","author":"외젠 다비","isbn":"9788937462023"},{"num":203,"title":"세계문학전집203[톰 소여의 모험]","author":"마크 트웨인","isbn":"9788937462030"},{"num":204,"title":"세계문학전집204[금오신화]","author":"김시습","isbn":"9788937462047"},{"num":205,"title":"세계문학전집205[테스1]","author":"토머스 하디","isbn":"9788937462054"},{"num":206,"title":"세계문학전집206[테스2]","author":"토머스 하디","isbn":"9788937462061"},{"num":207,"title":"세계문학전집207[브루스터플레이스의 여자들]","author":"글로리아 네일러","isbn":"9788937462078"},{"num":208,"title":"세계문학전집208[더 이상 평안은 없다]","author":"치누아 아체베","isbn":"9788937462085"},{"num":209,"title":"세계문학전집209[그레인지 코플랜드의 세 번째 인생]","author":"앨리스 워커","isbn":"9788937462092"},{"num":210,"title":"세계문학전집210[어느 시골 신부의 일기]","author":"조르주 베르나노스","isbn":"9788937462108"},{"num":211,"title":"세계문학전집211[타라스 불바]","author":"니콜라이 고골","isbn":"9788937462115"},{"num":212,"title":"세계문학전집212[위대한 유산1]","author":"찰스 디킨스","isbn":"9788937462122"},{"num":213,"title":"세계문학전집213[위대한 유산2]","author":"찰스 디킨스","isbn":"9788937462139"},{"num":214,"title":"세계문학전집214[면도날]","author":"서머싯 몸","isbn":"9788937462146"},{"num":215,"title":"세계문학전집215[성채(1)]","author":"A. J. 크로닌","isbn":"9788937462153"},{"num":216,"title":"세계문학전집216[성채(2)]","author":"A. J. 크로닌","isbn":"9788937462160"},{"num":217,"title":"세계문학전집217[오이디푸스 왕]","author":"소포클레스","isbn":"9788937462177"},{"num":218,"title":"세계문학전집218[세일즈맨의 죽음]","author":"아서 밀러","isbn":"9788937462184"},{"num":219,"title":"세계문학전집219[1.안나 카레니나]","author":"레프 니콜라예비치 톨스토이","isbn":"9788937462191"},{"num":220,"title":"세계문학전집220[2.안나 카레니나]","author":"레프 니콜라예비치 톨스토이","isbn":"9788937462207"},{"num":221,"title":"세계문학전집221[3.안나 카레니나]","author":"레프 니콜라예비치 톨스토이","isbn":"9788937462214"},{"num":222,"title":"세계문학전집222[오스카 와일드 작품선]","author":"오스카 와일드","isbn":"9788937462221"},{"num":223,"title":"세계문학전집223[벨아미]","author":"기 드 모파상","isbn":"9788937462238"},{"num":224,"title":"세계문학전집224[파스쿠알 두아르테 가족]","author":"카밀로 호세 셀라","isbn":"9788937462245"},{"num":225,"title":"세계문학전집225[시칠리아에서의 대화]","author":"엘리오 비토리니","isbn":"9788937462252"},{"num":226,"title":"세계문학전집226[길 위에서(1)]","author":"잭 케루악","isbn":"9788937462269"},{"num":227,"title":"세계문학전집227[길 위에서(2)]","author":"잭 케루악","isbn":"9788937462276"},{"num":228,"title":"세계문학전집228[우리 시대의 영웅]","author":"미하일 유리예비치 레르몬토프","isbn":"9788937462283"},{"num":229,"title":"세계문학전집229[아우라]","author":"카를로스 푸엔테스","isbn":"9788937462290"},{"num":230,"title":"세계문학전집230[클링조어의 마지막 여름]","author":"헤르만 헤세","isbn":"9788937462306"},{"num":231,"title":"세계문학전집231[리스본의 겨울]","author":"안토니오 무뇨스 몰리나","isbn":"9788937462313"},{"num":232,"title":"세계문학전집232[뻐꾸기 둥지 위로 날아간 새]","author":"켄 키지","isbn":"9788937462320"},{"num":233,"title":"세계문학전집233[페널티킥 앞에 선 골키퍼의 불안]","author":"페터 한트케","isbn":"9788937462337"},{"num":234,"title":"세계문학전집234[참을 수 없는 존재의 가벼움]","author":"밀란 쿤데라","isbn":"9788937462344"},{"num":235,"title":"세계문학전집235[1.바다여, 바다여]","author":"아이리스 머독","isbn":"9788937462351"},{"num":236,"title":"세계문학전집236[2.바다여, 바다여]","author":"아이리스 머독","isbn":"9788937462368"},{"num":237,"title":"세계문학전집237[한 줌의 먼지]","author":"에벌린 워","isbn":"9788937462375"},{"num":238,"title":"세계문학전집238[뜨거운 양철 지붕..유리 동물원]","author":"테네시 윌리엄스","isbn":"9788937462382"},{"num":239,"title":"세계문학전집239[지하로부터의 수기]","author":"표도르 도스토옙스키","isbn":"9788937462399"},{"num":240,"title":"세계문학전집240[키메라]","author":"존 바스","isbn":"9788937462405"},{"num":241,"title":"세계문학전집241[반쪼가리 자작]","author":"이탈로 칼비노","isbn":"9788937462412"},{"num":242,"title":"세계문학전집242[벌집]","author":"카밀로 호세 셀라","isbn":"9788937462429"},{"num":243,"title":"세계문학전집243[불멸 (밀란 쿤데라)]","author":"밀란 쿤데라","isbn":"9788937462436"},{"num":244,"title":"세계문학전집244[파우스트 박사1]","author":"토마스 만","isbn":"9788937462443"},{"num":245,"title":"세계문학전집245[파우스트 박사2]","author":"토마스 만","isbn":"9788937462450"},{"num":246,"title":"세계문학전집246[사랑할 때와 죽을 때]","author":"에리히 마리아 레마르크","isbn":"9788937462467"},{"num":247,"title":"세계문학전집247[누가 버지니아 울프를 두려워하랴?]","author":"에드워드 올비","isbn":"9788937462474"},{"num":248,"title":"세계문학전집248[인형의 집]","author":"헨리크 입센","isbn":"9788937462481"},{"num":249,"title":"세계문학전집249[위폐범들]","author":"앙드레 지드","isbn":"9788937462498"},{"num":250,"title":"세계문학전집250[무정]","author":"이광수","isbn":"9788937462504"},{"num":251,"title":"세계문학전집251[의지와 운명(1)]","author":"카를로스 푸엔테스","isbn":"9788937462511"},{"num":252,"title":"세계문학전집252[의지와 운명(2)]","author":"카를로스 푸엔테스","isbn":"9788937462528"},{"num":253,"title":"세계문학전집253[폭력적인 삶]","author":"피에르 파올로 파솔리니","isbn":"9788937462535"},{"num":254,"title":"세계문학전집254[거장과 마르가리타]","author":"미하일 불가코프","isbn":"9788937462542"},{"num":255,"title":"세계문학전집255[(1)경이로운 도시]","author":"에두아르도 멘도사","isbn":"9788937462559"},{"num":256,"title":"세계문학전집256[(2)경이로운 도시]","author":"에두아르도 멘도사","isbn":"9788937462566"},{"num":257,"title":"세계문학전집257[야콥을 둘러싼 추측들]","author":"우베 욘존","isbn":"9788937462573"},{"num":258,"title":"세계문학전집258[왕자와 거지]","author":"마크 트웨인","isbn":"9788937462580"},{"num":259,"title":"세계문학전집259[존재하지 않는 기사]","author":"이탈로 칼비노","isbn":"9788937462597"},{"num":260,"title":"세계문학전집260[눈먼 암살자(1)]","author":"마거릿 애트우드","isbn":"9788937462603"},{"num":261,"title":"세계문학전집261[눈먼 암살자(2)]","author":"마거릿 애트우드","isbn":"9788937462610"},{"num":262,"title":"세계문학전집262[베니스의 상인] *2011/01*","author":"윌리엄 셰익스피어","isbn":"9788937462627"},{"num":263,"title":"세계문학전집263[말리나] *2011/01*","author":"잉에보르크 바흐만","isbn":"9788937462634"},{"num":264,"title":"세계문학전집264[사볼타 사건의 진실] *2011/01*","author":"에두아르도 멘도사","isbn":"9788937462641"},{"num":265,"title":"세계문학전집265[뒤렌마트 희곡선] *2011/03*","author":"프리드리히 뒤렌마트","isbn":"9788937462658"},{"num":266,"title":"세계문학전집266[이방인] *2011/04*","author":"알베르 카뮈","isbn":"9788937443848"},{"num":267,"title":"세계문학전집267[페스트] *2011/04*","author":"알베르 카뮈","isbn":"9788937462672"},{"num":268,"title":"세계문학전집268[검은 튤립] *2011/04*","author":"알렉상드르 뒤마","isbn":"9788937462689"},{"num":269,"title":"세계문학전집269[베를린 알렉산더 광장1] *2011/05*","author":"알프레트 되블린","isbn":"9788937462696"},{"num":270,"title":"세계문학전집270[베를린 알렉산더 광장2] *2011/05*","author":"알프레트 되블린","isbn":"9788937462702"},{"num":271,"title":"세계문학전집271[하얀 성] *2011/05*","author":"오르한 파묵","isbn":"9788937462719"},{"num":272,"title":"세계문학전집272[푸슈킨 선집] *2011/06*","author":"알렉산드르 푸슈킨","isbn":"9788937462726"},{"num":273,"title":"세계문학전집273[1.유리알 유희] *2011/10*","author":"헤르만 헤세","isbn":"9788937462733"},{"num":274,"title":"세계문학전집274[2.유리알 유희] *2011/10*","author":"헤르만 헤세","isbn":"9788937462740"},{"num":275,"title":"세계문학전집275[픽션들] *2011/11*","author":"호르헤 루이스 보르헤스","isbn":"9788937462757"},{"num":276,"title":"세계문학전집276[신의 화살] *2011/09*","author":"치누아 아체베","isbn":"9788937462764"},{"num":277,"title":"세계문학전집277[빌헬름 텔·간계와 사랑] *2011/11*","author":"프리드리히 실러","isbn":"9788937462771"},{"num":278,"title":"세계문학전집278[노인과 바다] *2012/01*","author":"어니스트 헤밍웨이","isbn":"9788937462788"},{"num":279,"title":"세계문학전집279[무기여 잘 있어라] *2012/01*","author":"어니스트 헤밍웨이","isbn":"9788937462795"},{"num":280,"title":"세계문학전집280[태양은 다시 떠오른다] *2012/01*","author":"어니스트 헤밍웨이","isbn":"9788937462801"},{"num":281,"title":"세계문학전집281[알레프] *2012/03*","author":"호르헤 루이스 보르헤스","isbn":"9788937462818"},{"num":282,"title":"세계문학전집282[일곱 박공의 집] *2012/03*","author":"너새니얼 호손","isbn":"9788937462825"},{"num":283,"title":"세계문학전집283[에마] *2012/03*","author":"제인 오스틴","isbn":"9788937462832"},{"num":284,"title":"세계문학전집284[죄와 벌1] *2012/04*","author":"표도르 도스토옙스키","isbn":"9788937462849"},{"num":285,"title":"세계문학전집285[죄와 벌2] *2012/04*","author":"표도르 도스토옙스키","isbn":"9788937462856"},{"num":286,"title":"세계문학전집286[시련] *2012/05*","author":"아서 밀러","isbn":"9788937462863"},{"num":287,"title":"세계문학전집287[모두가 나의 아들] *2012/05*","author":"아서 밀러","isbn":"9788937462870"},{"num":288,"title":"세계문학전집288[1.누구를 위하여 종은 울리나] *2012/06*","author":"어니스트 헤밍웨이","isbn":"9788937462887"},{"num":289,"title":"세계문학전집289[2.누구를 위하여 종은 울리나] *2012/06*","author":"어니스트 헤밍웨이","isbn":"9788937462894"},{"num":290,"title":"세계문학전집290[구르브 연락 없다] *2012/07*","author":"에두아르도 멘도사","isbn":"9788937462900"},{"num":291,"title":"세계문학전집291[데카메론1(Decameron)] *2012/09*","author":"조반니 보카치오","isbn":"9788937462917"},{"num":292,"title":"세계문학전집292[데카메론2(Decameron)] *2012/09*","author":"조반니 보카치오","isbn":"9788937462924"},{"num":293,"title":"세계문학전집293[데카메론3(Decameron)] *2012/09*","author":"조반니 보카치오","isbn":"9788937462931"},{"num":294,"title":"세계문학전집294[나누어진 하늘] *2012/09*","author":"크리스타 볼프","isbn":"9788937462948"},{"num":295,"title":"세계문학전집295[1.제브데트 씨와 아들들] *2012/09*","author":"오르한 파묵","isbn":"9788937462955"},{"num":296,"title":"세계문학전집296[2.제브데트 씨와 아들들] *2012/09*","author":"오르한 파묵","isbn":"9788937462962"},{"num":297,"title":"세계문학전집297[여인의 초상 1]","author":"헨리 제임스","isbn":"9788937462979"},{"num":298,"title":"세계문학전집298[여인의 초상 2]","author":"헨리 제임스","isbn":"9788937462986"},{"num":299,"title":"세계문학전집299[압살롬, 압살롬!]","author":"윌리엄 포크너","isbn":"9788937462993"},{"num":300,"title":"세계문학전집300[이상 소설 전집]","author":"이상","isbn":"9788937463006"},{"num":301,"title":"세계문학전집301[레 미제라블1]","author":"빅토르 위고","isbn":"9788937463013"},{"num":302,"title":"세계문학전집302[레 미제라블2]","author":"빅토르 위고","isbn":"9788937463020"},{"num":303,"title":"세계문학전집303[레 미제라블3]","author":"빅토르 위고","isbn":"9788937463037"},{"num":304,"title":"세계문학전집304[레 미제라블4]","author":"빅토르 위고","isbn":"9788937463044"},{"num":305,"title":"세계문학전집305[레 미제라블5]","author":"빅토르 위고","isbn":"9788937463051"},{"num":306,"title":"세계문학전집306[관객모독]","author":"페터 한트케","isbn":"9788937463068"},{"num":307,"title":"세계문학전집307[더블린 사람들]","author":"제임스 조이스","isbn":"9788937463075"},{"num":308,"title":"세계문학전집308[에드거 앨런 포 단편선]","author":"에드거 앨런 포","isbn":"9788937463099"},{"num":309,"title":"세계문학전집309[보이체크º당통의 죽음]","author":"게오르크 뷔히너","isbn":"9788937463082"},{"num":310,"title":"세계문학전집310[노르웨이의 숲]","author":"무라카미 하루키","isbn":"9788937463105"},{"num":311,"title":"세계문학전집311[운명론자 자크와 그의 주인]","author":"드니 디드로","isbn":"9788937463112"},{"num":312,"title":"세계문학전집312[헤밍웨이 단편선 1]","author":"어니스트 헤밍웨이","isbn":"9788937463129"},{"num":313,"title":"세계문학전집313[헤밍웨이 단편선 2]","author":"어니스트 헤밍웨이","isbn":"9788937463136"},{"num":314,"title":"세계문학전집314[피라미드]","author":"윌리엄 골딩","isbn":"9788937463143"},{"num":315,"title":"세계문학전집315[닫힌 방, 악마와 선한 신]","author":"장폴 사르트르","isbn":"9788937463150"},{"num":316,"title":"세계문학전집316[등대로]","author":"버지니아 울프","isbn":"9788937463167"},{"num":317,"title":"세계문학전집317[한국 희곡선1]","author":"양승국","isbn":"9788937463174"},{"num":318,"title":"세계문학전집318[한국 희곡선2]","author":"양승국","isbn":"9788937463181"},{"num":319,"title":"세계문학전집319[여자의 일생]","author":"기 드 모파상","isbn":"9788937463198"},{"num":320,"title":"세계문학전집320[의식]","author":"세스 노터봄","isbn":"9788937463204"},{"num":321,"title":"세계문학전집321[육체의 악마]","author":"레몽 라디게","isbn":"9788937463211"},{"num":322,"title":"세계문학전집322[감정 교육1]","author":"귀스타브 플로베르","isbn":"9788937463228"},{"num":323,"title":"세계문학전집323[감정 교육2]","author":"귀스타브 플로베르","isbn":"9788937463235"},{"num":324,"title":"세계문학전집324[불타는 평원]","author":"후안 룰포","isbn":"9788937463242"},{"num":325,"title":"세계문학전집325[위대한 몬느]","author":"알랭푸르니에","isbn":"9788937463259"},{"num":326,"title":"세계문학전집326[라쇼몬]","author":"아쿠타가와 류노스케","isbn":"9788937463266"},{"num":327,"title":"세계문학전집327[반바지 당나귀]","author":"앙리 보스코","isbn":"9788937462373"},{"num":328,"title":"세계문학전집328[정복자들]","author":"앙드레 말로","isbn":"9788937463280"},{"num":329,"title":"세계문학전집329[우리 동네 아이들 1]","author":"나지브 마흐푸즈","isbn":"9788937463297"},{"num":330,"title":"세계문학전집330[우리 동네 아이들 2]","author":"나지브 마흐푸즈","isbn":"9788937463303"},{"num":331,"title":"세계문학전집331[개선문 1]","author":"에리히 마리아 레마르크","isbn":"9788937463110"},{"num":332,"title":"세계문학전집332[개선문 2]","author":"에리히 마리아 레마르크","isbn":"9788937463327"},{"num":333,"title":"세계문학전집333[사바나의 개미 언덕]","author":"치누아 아체베","isbn":"9788937463334"},{"num":334,"title":"세계문학전집334[게걸음으로]","author":"귄터 그라스","isbn":"9788937463341"},{"num":335,"title":"세계문학전집335[코스모스]","author":"비톨트 곰브로비치","isbn":"9788937463358"},{"num":336,"title":"세계문학전집336[좁은 문•전원교향곡•배덕자]","author":"앙드레 지드","isbn":"9788937463365"},{"num":337,"title":"세계문학전집337[암 병동 1]","author":"알렉산드르 솔제니친","isbn":"9788937463372"},{"num":338,"title":"세계문학전집338[암 병동 2]","author":"알렉산드르 솔제니친","isbn":"9788937463389"},{"num":339,"title":"세계문학전집339[피의 꽃잎들]","author":"응구기 와 시옹오","isbn":"9788937463396"},{"num":340,"title":"세계문학전집340[운명]","author":"임레 케르테스","isbn":"9788937463402"},{"num":341,"title":"세계문학전집341[벌거벗은 자와 죽은자 1]","author":"노먼 메일러","isbn":"9788937463419"},{"num":342,"title":"세계문학전집342[벌거벗은 자와 죽은자 2]","author":"노먼 메일러","isbn":"9788937463426"},{"num":343,"title":"세계문학전집343[시지프 신화]","author":"알베르 카뮈","isbn":"9788937463433"},{"num":344,"title":"세계문학전집344[뇌우]","author":"차오위","isbn":"9788937463440"},{"num":345,"title":"세계문학전집345[모옌 중단편선]","author":"모옌","isbn":"9788937463457"},{"num":346,"title":"세계문학전집346[일야서]","author":"한사오궁","isbn":"9788937463464"},{"num":347,"title":"세계문학전집347[상속자들]","author":"윌리엄 골딩","isbn":"9788937463471"},{"num":348,"title":"세계문학전집348[설득]","author":"모옌","isbn":"9788937463488"},{"num":349,"title":"세계문학전집349[히로시마 내 사랑]","author":"마르그리트 뒤라스","isbn":"9788937463495"},{"num":350,"title":"세계문학전집350[오 헨리 단편선]","author":"오 헨리","isbn":"9788937463501"},{"num":351,"title":"세계문학전집351[올리버 트위스트 1]","author":"찰스 디킨스","isbn":"9788937463525"},{"num":352,"title":"세계문학전집352[올리버 트위스트 2]","author":"찰스 디킨스","isbn":"9788937463518"},{"num":353,"title":"세계문학전집353[전쟁과 평화 1]","author":"레프 니콜라예비치 톨스토이","isbn":"9788937463532"},{"num":354,"title":"세계문학전집354[전쟁과 평화 2]","author":"레프 니콜라예비치 톨스토이","isbn":"9788937463549"},{"num":355,"title":"세계문학전집355[전쟁과 평화 3]","author":"레프 니콜라예비치 톨스토이","isbn":"9788937463556"},{"num":356,"title":"세계문학전집356[전쟁과 평화 4]","author":"레프 니콜라예비치 톨스토이","isbn":"9788937463563"},{"num":357,"title":"세계문학전집357[다시 찾은 브라이즈헤드]","author":"에벌린 워","isbn":"9788937463570"},{"num":358,"title":"세계문학전집358[아무도 대령에게 편지하지 않다]","author":"가브리엘 가르시아 마르케스","isbn":"9788937463587"},{"num":359,"title":"세계문학전집359[사양]","author":"다자이 오사무","isbn":"9788937463594"},{"num":360,"title":"세계문학전집360[좌절]","author":"임레 케르테스","isbn":"9788937463600"},{"num":361,"title":"세계문학전집361[닥터 지바고1]","author":"보리스 파스테르나크","isbn":"9788937463617"},{"num":362,"title":"세계문학전집362[닥터 지바고2]","author":"보리스 파스테르나크","isbn":"9788937463624"},{"num":363,"title":"세계문학전집363[노생거 사원]","author":"제인 오스틴","isbn":"9788937463631"},{"num":364,"title":"세계문학전집 364[개구리]","author":"모옌","isbn":"9788937463648"},{"num":365,"title":"세계문학전집365[마왕]","author":"미셸 투르니에","isbn":"9788937463655"},{"num":366,"title":"세계문학전집366[맨스필드 파크]","author":"제인 오스틴","isbn":"9788937463662"},{"num":367,"title":"세계문학전집367[이선 프롬]","author":"이디스 워튼","isbn":"9788937463679"},{"num":368,"title":"세계문학전집368[여름]","author":"이디스 워튼","isbn":"9788937463686"},{"num":369,"title":"세계문학전집369[나는 고백한다 1]","author":"자우메 카브레","isbn":"9788937463693"},{"num":370,"title":"세계문학전집369[나는 고백한다 2]","author":"자우메 카브레","isbn":"9788937463709"},{"num":371,"title":"세계문학전집369[나는 고백한다 3]","author":"자우메 카브레","isbn":"9788937463716"},{"num":372,"title":"세계문학전집372[태엽 감는 새 연대기 1]","author":"무라카미 하루키","isbn":"9788937463723"},{"num":373,"title":"세계문학전집373[태엽 감는 새 연대기 2]","author":"무라카미 하루키","isbn":"9788937463730"},{"num":374,"title":"세계문학전집374[태엽 감는 새 연대기 3]","author":"무라카미 하루키","isbn":"9788937463747"},{"num":375,"title":"세계문학전집375[대사들 1]","author":"헨리 제임스","isbn":"9788937463754"},{"num":376,"title":"세계문학전집376[대사들 2]","author":"헨리 제임스","isbn":"9788937463761"},{"num":377,"title":"세계문학전집377[족장의 가을]","author":"가브리엘 가르시아 마르케스","isbn":"9788937463778"},{"num":378,"title":"세계문학전집378[핏빛 자오선]","author":"코맥 매카시","isbn":"9788937463785"},{"num":379,"title":"세계문학전집379[모두가 예쁜 말들]","author":"코맥 매카시","isbn":"9788937463792"},{"num":380,"title":"세계문학전집380[국경을 넘어]","author":"코맥 매카시","isbn":"9788937463808"},{"num":381,"title":"세계문학전집381[평원의 도시들]","author":"코맥 매카시","isbn":"9788937463815"},{"num":382,"title":"세계문학전집382[만년]","author":"다자이 오사무","isbn":"9788937463822"},{"num":383,"title":"세계문학전집383[반항하는 인간]","author":"알베르 카뮈","isbn":"9788937463839"},{"num":384,"title":"세계문학전집384[악령 1]","author":"표도르 도스토옙스키","isbn":"9788937463846"},{"num":385,"title":"세계문학전집385[악령 2]","author":"표도르 도스토옙스키","isbn":"9788937463853"},{"num":386,"title":"세계문학전집386[악령 3]","author":"표도르 도스토옙스키","isbn":"9788937463860"},{"num":387,"title":"세계문학전집387[태평양을 막는 제방]","author":"마르그리트 뒤라스","isbn":"9788937463877"},{"num":388,"title":"세계문학전집388[남아 있는 나날]","author":"가즈오 이시구로","isbn":"9788937463884"},{"num":389,"title":"세계문학전집389[앙리 브륄라르의 생애]","author":"스탕달","isbn":"9788937463891"},{"num":390,"title":"세계문학전집390[찻집]","author":"라오서","isbn":"9788937463907"},{"num":391,"title":"세계문학전집391[태어나지 않은 아이를 위한 기도]","author":"임레 케르테스","isbn":"9788937463914"},{"num":392,"title":"세계문학전집392 [서머싯 몸 단편선 1]","author":"서머싯 몸","isbn":"9788937463921"},{"num":393,"title":"세계문학전집393 [서머싯 몸 단편선 2]","author":"서머싯 몸","isbn":"9788937463938"},{"num":394,"title":"세계문학전집394[케이크와 맥주]","author":"서머싯 몸","isbn":"9788937463945"},{"num":395,"title":"세계문학전집395[월든]","author":"헨리 데이비드 소로","isbn":"9788937463952"},{"num":396,"title":"세계문학전집396[모래 사나이]","author":"E.T.A. 호프만","isbn":"9788937463969"},{"num":397,"title":"세계문학전집397[검은 책 1]","author":"오르한 파묵","isbn":"9788937463976"},{"num":398,"title":"세계문학전집398[검은 책 2]","author":"오르한 파묵","isbn":"9788937463983"},{"num":399,"title":"세계문학전집399[방랑자들]","author":"올가 토카르추크","isbn":"9788937463990"},{"num":400,"title":"세계문학전집400[시여, 침을 뱉어라]","author":"김수영","isbn":"9788937464003"},{"num":401,"title":"세계문학전집401[환락의 집 1]","author":"이디스 워튼","isbn":"9788937464010"},{"num":402,"title":"세계문학전집402[환락의 집 2]","author":"이디스 워튼","isbn":"9788937464027"},{"num":403,"title":"세계문학전집403[달려라 메로스]","author":"다자이 오사무","isbn":"9788937464034"},{"num":404,"title":"세계문학전집404[아버지와 자식]","author":"이반 세르게예비치 투르게네프","isbn":"9788937460005"},{"num":405,"title":"세계문학전집405[청부 살인자의 성모]","author":"페르난도 바예호","isbn":"9788937464058"},{"num":406,"title":"세계문학전집406[세피아빛 초상]","author":"이사벨 아옌데","isbn":"9788937464065"},{"num":407,"title":"세계문학전집407[사기 열전 1]","author":"사마천","isbn":"9788937464072"},{"num":408,"title":"세계문학전집408[사기 열전 2]","author":"사마천","isbn":"9788937464089"},{"num":409,"title":"세계문학전집409[사기 열전 3]","author":"사마천","isbn":"9788937464096"},{"num":410,"title":"세계문학전집410[사기 열전 4]","author":"사마천","isbn":"9788937464102"},{"num":411,"title":"세계문학전집411[이상 시 선집]","author":"이상","isbn":"9788937464119"},{"num":412,"title":"세계문학전집412[어둠 속의 사건]","author":"오노레 드 발자크","isbn":"9788937464126"},{"num":413,"title":"세계문학전집413[태평천하]","author":"채만식","isbn":"9788937464133"},{"num":414,"title":"세계문학전집414[노스트로모 1]","author":"조지프 콘래드","isbn":"9788937464140"},{"num":415,"title":"세계문학전집415[노스트로모 2]","author":"조지프 콘래드","isbn":"9788937464157"},{"num":416,"title":"세계문학전집416[제르미날 1]","author":"에밀 졸라","isbn":"9788937464164"},{"num":417,"title":"세계문학전집417[제르미날 2]","author":"에밀 졸라","isbn":"9788937464171"},{"num":418,"title":"세계문학전집418[명인]","author":"가와바타 야스나리","isbn":"9788937464188"},{"num":419,"title":"세계문학전집419[핀처 마틴]","author":"윌리엄 골딩","isbn":"9788937464195"},{"num":420,"title":"세계문학전집420[사라진 · 샤베르 대령]","author":"오노레 드 발자크","isbn":"9788937464201"},{"num":421,"title":"세계문학전집421[빅 서]","author":"잭 케루악","isbn":"9788937464218"},{"num":422,"title":"세계문학전집422[코뿔소]","author":"외젠 이오네스코","isbn":"9788937464225"},{"num":423,"title":"세계문학전집423[블랙박스]","author":"아모스 오즈","isbn":"9788937464232"},{"num":424,"title":"세계문학전집424[고양이 눈 1]","author":"마거릿 애트우드","isbn":"9788937464249"},{"num":425,"title":"세계문학전집425[고양이 눈 2]","author":"마거릿 애트우드","isbn":"9788937464256"},{"num":426,"title":"세계문학전집426[도둑 신부 1]","author":"마거릿 애트우드","isbn":"9788937464263"},{"num":427,"title":"세계문학전집427[도둑 신부 2]","author":"마거릿 애트우드","isbn":"9788937464270"},{"num":428,"title":"세계문학전집428[슈니츨러 작품선]","author":"아르투어 슈니츨러","isbn":"9788937464287"},{"num":429,"title":"세계문학전집429[세계의 끝과 하드보일드 원더랜드 1]","author":"무라카미 하루키","isbn":"9788937464294"},{"num":430,"title":"세계문학전집430[세계의 끝과 하드보일드 원더랜드 2]","author":"무라카미 하루키","isbn":"9788937464300"},{"num":431,"title":"세계문학전집431[멜랑콜리아 I-II]","author":"욘 포세","isbn":"9788937464317"},{"num":432,"title":"세계문학전집432[도적들]","author":"요한 크리스토프 프리드리히 폰 실러","isbn":"9788937464324"},{"num":433,"title":"세계문학전집433[예브게니 오네긴·대위의 딸]","author":"알렉산드르 푸시킨","isbn":"9788937464331"},{"num":434,"title":"세계문학전집434[초대받은 여자 1]","author":"시몬 드 보부아르","isbn":"9788937464348"},{"num":435,"title":"세계문학전집435[초대받은 여자 2]","author":"시몬 드 보부아르","isbn":"9788937464355"},{"num":436,"title":"세계문학전집436[미들마치 1]","author":"조지 엘리엇","isbn":"9788937464362"},{"num":437,"title":"세계문학전집437[미들마치 2]","author":"조지 엘리엇","isbn":"9788937464379"},{"num":438,"title":"세계문학전집438[이반 일리치의 죽음]","author":"레프 톨스토이","isbn":"9788937464386"},{"num":439,"title":"세계문학전집439[캔터베리 이야기 1]","author":"제프리 초서","isbn":"9788937464393"},{"num":440,"title":"세계문학전집440[캔터베리 이야기 2]","author":"제프리 초서","isbn":"9788937464409"},{"num":441,"title":"세계문학전집441[아소무아르(목로주점) 1]","author":"에밀 졸라","isbn":"9788937464416"},{"num":442,"title":"세계문학전집442[아소무아르(목로주점) 2]","author":"에밀 졸라","isbn":"9788937464423"},{"num":443,"title":"세계문학전집443[가난한 사람들]","author":"표도르 도스토옙스키","isbn":"9788937464430"},{"num":444,"title":"세계문학전집444[마차오 사전 1]","author":"한사오궁","isbn":"9788937464447"},{"num":445,"title":"세계문학전집445[마차오 사전 2]","author":"한사오궁","isbn":"9788937464454"},{"num":446,"title":"세계문학전집446[집으로 날아가다]","author":"랠프 엘리슨","isbn":"9788937464461"},{"num":447,"title":"세계문학전집447[집으로부터 멀리]","author":"피터 케리","isbn":"9788937464478"},{"num":448,"title":"세계문학전집448[바스커빌가의 사냥개]","author":"아서 코넌 도일","isbn":"9788937464485"},{"num":449,"title":"세계문학전집449[사냥꾼의 스케치]","author":"이반 투르게니프","isbn":"9788937460005"},{"num":450,"title":"세계문학전집450[필경사 바틀비‧선원 빌리 버드]","author":"허먼 멜빌","isbn":"9788937464508"},{"num":451,"title":"세계문학전집451[8월은 악마의 달]","author":"에드나 오브라이언","isbn":"9788937464515"},{"num":452,"title":"세계문학전집452[헌등사]","author":"다와다 요코","isbn":"9788937464522"},{"num":453,"title":"세계문학전집453[색, 계]","author":"장아이링","isbn":"9788937464539"},{"num":454,"title":"세계문학전집454[겨울 여행]","author":"자우메 카브레","isbn":"9788937464546"},{"num":455,"title":"세계문학전집455[기억의 빛]","author":"마이클 온다치","isbn":"9788937464553"},{"num":456,"title":"세계문학전집456[표범]","author":"주세페 토마시 디 람페두사","isbn":"9788937464560"},{"num":457,"title":"세계문학전집457[크리스마스 캐럴]","author":"찰스 디킨스","isbn":"9788937464577"},{"num":458,"title":"세계문학전집458[버진 수어사이드]","author":"제프리 유제니디스","isbn":"9788937464584"},{"num":459,"title":"세계문학전집459[미들섹스 1]","author":"제프리 유제니디스","isbn":"9788937464591"},{"num":460,"title":"세계문학전집460[미들섹스 2]","author":"제프리 유제니디스","isbn":"9788937464607"},{"num":461,"title":"세계문학전집461[사랑에 대하여]","author":"안톤 체호프","isbn":"9788937464614"},{"num":462,"title":"세계문학전집462[나?]","author":"페터 플람","isbn":"9788937464621"},{"num":463,"title":"세계문학전집463[지킬 박사와 하이드 씨의 기이한 사건]","author":"로버트 루이스 스티븐슨","isbn":"9788937464638"},{"num":464,"title":"세계문학전집464[박지원 소설선]","author":"박지원","isbn":"9788937464645"},{"num":465,"title":"안과 겉‧결혼‧여름","author":"알베르 카뮈","isbn":"9788937464652"},{"num":466,"title":"소중한 저주","author":"제럴드 머네인","isbn":"9788937464669"},{"num":467,"title":"향성","author":"나탈리사로트","isbn":"9788937464676"},{"num":468,"title":"퀴어","author":"윌리엄 s. 버로스","isbn":"9788937464683"},{"num":469,"title":"악수도 없이 헤어졌다","author":"피천득","isbn":"9788937464690"},{"num":470,"title":"버지니아 울프 단편선","author":"버지니아 울프","isbn":"9788937464706"},{"num":471,"title":"쓰가루","author":"다자이 오사무","isbn":"9788937464713"},{"num":472,"title":"사람은 무엇으로 사는가","author":"레프 톨스토이","isbn":"9788937464720"},{"num":473,"title":"도련님","author":"나쓰메 소세키","isbn":"9788937464737"},{"num":474,"title":"골짜기의 백합","author":"오느레 드 발자크","isbn":"9788937464744"},{"num":475,"title":"체호프 희곡선","author":"안톤 체호프","isbn":"9788937464751"},{"num":476,"title":"레볼루셔너리 로드","author":"리처드 예이츠","isbn":"9788937464768"},{"num":477,"title":"처형인의 노래 1","author":"노먼 메일러","isbn":"9788937464775"},{"num":478,"title":"처형인의 노래 2","author":"노먼 메일러","isbn":"9788937464782"},{"num":479,"title":"금색야차","author":"오자키 고요","isbn":"9788937464799"},{"num":480,"title":"노스탈지아","author":"미르체아 커르터레스쿠","isbn":"9788937464805"},{"num":481,"title":"명심보감","author":"범입본","isbn":"9788937464812"},{"num":482,"title":"드라큘라 1","author":"브램 스토커","isbn":"9788937464829"},{"num":483,"title":"드라큘라 2","author":"브램 스토커","isbn":"9788937464836"},{"num":484,"title":"댈러웨이 부인","author":"버지니아 울프","isbn":"9788937464843"},{"num":485,"title":"올빼미의 낮","author":"레오나르도 샤샤","isbn":"9788937464850"},{"num":486,"title":"잃어버린 환상 1","author":"오노레 드 발자크","isbn":"9788937464867"},{"num":487,"title":"잃어버린 환상 2","author":"오노레 드 발자크","isbn":"9788937464874"},{"num":488,"title":"잃어버린 환상 3","author":"오노레 드 발자크","isbn":"9788937464881"},{"num":489,"title":"사교계의 영광과 비참 1","author":"오노레 드 발자크","isbn":"9788937464898"},{"num":490,"title":"사교계의 영광과 비참 2","author":"오노레 드 발자크","isbn":"9788937464904"},{"num":491,"title":"모범소설 1","author":"미겔 데 세르반테스","isbn":"9788937464911"},{"num":492,"title":"모범소설 2","author":"미겔 데 세르반테스","isbn":"9788937464928"},{"num":494,"title":"사건","author":"아니 에르노","isbn":"9788937464942"},{"num":495,"title":"야생 종려나무","author":"윌리엄 포크너","isbn":"9788937464959"},{"num":496,"title":"바라모","author":"세사르 아이라","isbn":"9788937464966"},{"num":499,"title":"암호 해독자","author":"마이자","isbn":"9788937464997"}];
+
+const STORE = 'minumsa_v2';
+const KEY_STORE = 'aladin_ttb';
+let userData = {}; // num(str) -> {read, rating, memo}
+let customBooks = []; // [{num,title,author,isbn,isCustom:true}, ...]
+let allBooks = []; // BASE_BOOKS + customBooks merged & sorted
+let activeFilter = 'all';
+let searchQ = '';
+let activeBook = null;
+let activeRating = 0;
+
+// ── 색상 팔레트 (25색) ──────────────────────────────
+const COLORS = [
+  '#7a3030','#5a4a7a','#2e4e6e','#5a5228','#24524a',
+  '#7a4018','#1e5870','#7a3860','#3a4c1e','#323c4a',
+  '#4a2858','#2e4c34','#5e3c1e','#263c5e','#562432',
+  '#1e3e58','#4a4224','#362a5e','#24493e','#523616',
+  '#2e5a4a','#5e2424','#32401a','#523050','#1e486a',
+];
+function colorFor(num){ return COLORS[(num-1)%COLORS.length]; }
+
+function hashNum(n){ return (n*2654435761)>>>0; }
+
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem(STORE)||'{}');
+    userData=d.userData||{};
+    customBooks=d.customBooks||[];
+  }catch(e){ userData={}; customBooks=[]; }
+}
+function save(){
+  try{ localStorage.setItem(STORE,JSON.stringify({userData,customBooks})); }catch(e){}
+}
+function getUD(num){ return userData[num]||{read:false,rating:0,memo:''}; }
+function getTTB(){ return localStorage.getItem(KEY_STORE)||''; }
+
+function mergeBooks(){
+  const base = [...BASE_BOOKS];
+  const customNums = new Set(customBooks.map(b=>b.num));
+  // 커스텀 책 중 기존 번호와 겹치지 않는 것만 추가
+  const extras = customBooks.filter(b=>!base.find(bb=>bb.num===b.num));
+  allBooks = [...base, ...extras].sort((a,b)=>a.num-b.num);
+}
+
+// 교보문고 표지 URL
+function kyoboCover(isbn){
+  if(!isbn||isbn.length!==13) return null;
+  return `https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/${isbn}.jpg`;
+}
+
+// ── 책장 렌더 ────────────────────────────────────────
+function buildSpine(book){
+  const h = hashNum(book.num);
+  const width = 33+(h%20);
+  const heightPct = 80+((h>>>4)%18);
+  const tilt = (h%9===0)?(h%2===0?-1:1)*(2+(h>>>12)%3):0;
+  const ud = getUD(book.num);
+  const isCustom = book.isCustom || customBooks.some(c=>c.num===book.num&&c.isCustom);
+
+  const outer = document.createElement('div');
+  outer.className='book'+(ud.read?'':' unread');
+  outer.style.width=width+'px';
+  outer.style.setProperty('--tilt',tilt+'deg');
+  if(Math.abs(tilt)>0){
+    const m=Math.round(Math.abs(tilt)*1.8)+'px';
+    outer.style.marginLeft=m; outer.style.marginRight=m;
+  }
+
+  const spine=document.createElement('div');
+  spine.className='spine';
+  spine.style.height=heightPct+'%';
+  if(ud.read) spine.style.background=colorFor(book.num);
+
+  const nl=document.createElement('div');
+  nl.className='num-lbl';
+  nl.textContent=(isCustom?'★':'')+book.num;
+  spine.appendChild(nl);
+
+  const vt=document.createElement('div');
+  vt.className='vtitle';
+  vt.style.fontSize=Math.max(9,Math.min(12,width*0.19))+'px';
+  vt.textContent=book.title;
+  spine.appendChild(vt);
+
+  outer.appendChild(spine);
+  outer.onclick=()=>openDetail(book);
+  return outer;
+}
+
+function renderLibrary(){
+  const lib=document.getElementById('library');
+  const em=document.getElementById('emptyMsg');
+  lib.innerHTML='';
+  const q=searchQ.toLowerCase();
+  let cnt=0;
+
+  allBooks.forEach(book=>{
+    const ud=getUD(book.num);
+    const isCustom=book.isCustom||customBooks.some(c=>c.num===book.num);
+    if(activeFilter==='read'&&!ud.read) return;
+    if(activeFilter==='unread'&&ud.read) return;
+    if(activeFilter==='custom'&&!isCustom) return;
+    if(q&&!book.title.toLowerCase().includes(q)&&!book.author.toLowerCase().includes(q)) return;
+    lib.appendChild(buildSpine(book));
+    cnt++;
+  });
+
+  // 신간 추가 슬롯
+  if(activeFilter==='all'&&!q){
+    const slot=document.createElement('div');
+    slot.className='add-slot';
+    slot.innerHTML='<div class="plus">+</div><div>신간</div>';
+    slot.onclick=()=>openAddModal();
+    lib.appendChild(slot);
+  }
+
+  em.style.display=cnt===0?'flex':'none';
+  updateStats();
+}
+
+function updateStats(){
+  const total=allBooks.length;
+  const read=Object.values(userData).filter(d=>d.read).length;
+  const pct=total?Math.round(read/total*100):0;
+  document.getElementById('readCnt').textContent=read;
+  document.getElementById('totalCnt').textContent=total;
+  document.getElementById('pctCnt').textContent=pct+'%';
+  document.getElementById('progFill').style.width=pct+'%';
+}
+
+// ── 상세 모달 ────────────────────────────────────────
+function openDetail(book){
+  activeBook=book;
+  const ud=getUD(book.num);
+  activeRating=ud.rating||0;
+  const isCustom=book.isCustom||customBooks.some(c=>c.num===book.num);
+
+  document.getElementById('m-series').textContent=`세계문학전집 ${book.num}`;
+  document.getElementById('m-num').textContent=`NO. ${book.num}`;
+  document.getElementById('m-title').textContent=book.title;
+  document.getElementById('m-author').textContent=book.author||'';
+  document.getElementById('m-memo').value=ud.memo||'';
+
+  // 표지
+  const box=document.getElementById('coverBox');
+  const ph=document.getElementById('coverPh');
+  const oldImg=box.querySelector('img');
+  if(oldImg) oldImg.remove();
+  box.style.background=colorFor(book.num);
+  ph.textContent=book.title;
+  ph.style.display='flex';
+
+  if(book.isbn){
+    const img=document.createElement('img');
+    img.src=kyoboCover(book.isbn);
+    img.onload=()=>{ ph.style.display='none'; box.appendChild(img); };
+    img.onerror=()=>{}; // keep placeholder
+  }
+
+  renderModalStars();
+
+  const btnT=document.getElementById('btnToggle');
+  btnT.textContent=ud.read?'안 읽음으로 변경':'읽음으로 표시 ✓';
+  btnT.className='btn-full '+(ud.read?'btn-ghost':'btn-accent');
+
+  document.getElementById('btnDelCustom').style.display=isCustom?'':'none';
+
+  document.getElementById('detailModal').classList.add('show');
+}
+
+function renderModalStars(){
+  const c=document.getElementById('m-stars');
+  c.innerHTML='';
+  for(let i=1;i<=5;i++){
+    const s=document.createElement('span');
+    s.className='star'+(i<=activeRating?' lit':'');
+    s.textContent=i<=activeRating?'★':'☆';
+    s.onclick=()=>{activeRating=i;renderModalStars()};
+    s.onmouseover=()=>[...c.children].forEach((el,idx)=>{el.className='star'+(idx<i?' lit':'');el.textContent=idx<i?'★':'☆'});
+    c.onmouseleave=()=>renderModalStars();
+    c.appendChild(s);
+  }
+}
+
+document.getElementById('closeDetail').onclick=()=>document.getElementById('detailModal').classList.remove('show');
+document.getElementById('detailModal').addEventListener('click',e=>{if(e.target.id==='detailModal')document.getElementById('detailModal').classList.remove('show')});
+
+document.getElementById('btnSave').onclick=()=>{
+  if(!activeBook) return;
+  const ud=getUD(activeBook.num);
+  ud.rating=activeRating;
+  ud.memo=document.getElementById('m-memo').value;
+  userData[activeBook.num]=ud;
+  save(); renderLibrary();
+  const b=document.getElementById('btnSave');
+  b.textContent='✅ 저장됨!'; setTimeout(()=>b.textContent='저장',1400);
+};
+
+document.getElementById('btnToggle').onclick=()=>{
+  if(!activeBook) return;
+  const ud=getUD(activeBook.num);
+  ud.read=!ud.read;
+  userData[activeBook.num]=ud;
+  save(); renderLibrary(); openDetail(activeBook);
+};
+
+document.getElementById('btnDelCustom').onclick=()=>{
+  if(!activeBook||!confirm(`"${activeBook.title}"을(를) 목록에서 삭제할까요?`)) return;
+  customBooks=customBooks.filter(c=>c.num!==activeBook.num);
+  delete userData[activeBook.num];
+  save(); mergeBooks(); renderLibrary();
+  document.getElementById('detailModal').classList.remove('show');
+};
+
+// ── 신간 추가 모달 ───────────────────────────────────
+function openAddModal(){
+  document.getElementById('aladinQ').value='';
+  document.getElementById('srList').innerHTML='';
+  document.getElementById('a-num').value='';
+  document.getElementById('a-title').value='';
+  document.getElementById('a-author').value='';
+  document.getElementById('a-isbn').value='';
+  setAddTab('search');
+  updateApiNote();
+  document.getElementById('addModal').classList.add('show');
+}
+
+function setAddTab(t){
+  document.querySelectorAll('.add-tab').forEach(el=>el.classList.toggle('on',el.dataset.at===t));
+  document.querySelectorAll('.add-tab-content').forEach(el=>el.classList.toggle('on',el.id==='at-'+t));
+}
+
+function updateApiNote(){
+  const note=document.getElementById('apiNote');
+  if(!getTTB()){
+    note.innerHTML='알라딘 API 키가 없습니다. <a id="goKey">⚙ API 키 설정</a> 또는 <b>직접 입력</b> 탭을 이용하세요.';
+    const a=note.querySelector('#goKey');
+    if(a) a.onclick=()=>{document.getElementById('addModal').classList.remove('show');document.getElementById('keyModal').classList.add('show')};
+  } else { note.innerHTML=''; }
+}
+
+function addCustomBook(book){
+  // 이미 BASE_BOOKS에 있으면 스킵, customBooks에서 중복 체크
+  const exists=customBooks.find(c=>c.num===book.num);
+  if(exists) return;
+  book.isCustom=true;
+  customBooks.push(book);
+  save(); mergeBooks(); renderLibrary();
+  document.getElementById('addModal').classList.remove('show');
+  setTimeout(()=>openDetail(book),100);
+}
+
+// 알라딘 검색
+function searchAladin(){
+  const q=document.getElementById('aladinQ').value.trim();
+  if(!q) return;
+  const key=getTTB();
+  if(!key){updateApiNote();return;}
+  const list=document.getElementById('srList');
+  list.innerHTML='<div style="color:var(--text3);font-size:12px;padding:10px 0">검색 중...</div>';
+
+  const cb='aCB_'+Date.now();
+  window[cb]=function(data){
+    const items=(data&&data.item)||[];
+    list.innerHTML='';
+    if(!items.length){list.innerHTML='<div style="color:var(--text3);font-size:12px;padding:10px 0">결과 없음</div>';cleanup();return;}
+    items.forEach(item=>{
+      const isbn=(item.isbn13||'').replace(/[^0-9]/g,'');
+      const row=document.createElement('div');
+      row.className='sr-item';
+      const img=document.createElement('img');
+      img.className='sr-cover';
+      img.src=kyoboCover(isbn)||item.cover||'';
+      img.onerror=()=>{if(item.cover&&img.src!==item.cover)img.src=item.cover;else img.style.visibility='hidden'};
+      const info=document.createElement('div');
+      info.className='sr-info';
+      const t=document.createElement('div');t.className='sr-title';t.textContent=item.title||'';
+      const s=document.createElement('div');s.className='sr-sub';s.textContent=(item.author||'').split(' (')[0];
+      info.appendChild(t);info.appendChild(s);
+      row.appendChild(img);row.appendChild(info);
+
+      row.onclick=()=>{
+        // 번호 입력 받기
+        const num=parseInt(prompt('전집 번호를 입력하세요 (예: 497):'));
+        if(!num||isNaN(num)) return;
+        addCustomBook({num,title:item.title,author:(item.author||'').split(' (')[0],isbn,isCustom:true});
+      };
+      list.appendChild(row);
+    });
+    cleanup();
+  };
+  const sc=document.createElement('script');
+  sc.src='https://www.aladin.co.kr/ttb/api/ItemSearch.aspx?ttbkey='+encodeURIComponent(key)+'&Query='+encodeURIComponent(q)+'&QueryType=Keyword&MaxResults=15&start=1&SearchTarget=Book&output=js&Version=20131101&Cover=Big&Callback='+cb;
+  sc.onerror=()=>{list.innerHTML='<div style="color:var(--text3);font-size:12px;padding:8px 0">검색 실패. API 키를 확인하세요.</div>';cleanup()};
+  document.body.appendChild(sc);
+  function cleanup(){delete window[cb];sc.remove();}
+}
+
+document.getElementById('btnSearch').onclick=searchAladin;
+document.getElementById('aladinQ').addEventListener('keydown',e=>{if(e.key==='Enter')searchAladin()});
+
+document.getElementById('btnManualAdd').onclick=()=>{
+  const num=parseInt(document.getElementById('a-num').value);
+  const title=document.getElementById('a-title').value.trim();
+  if(!num||!title){alert('번호와 제목은 필수입니다.');return;}
+  const author=document.getElementById('a-author').value.trim();
+  const isbn=document.getElementById('a-isbn').value.replace(/[^0-9]/g,'');
+  addCustomBook({num,title,author,isbn:isbn.length===13?isbn:'',isCustom:true});
+};
+
+document.querySelectorAll('.add-tab').forEach(t=>t.onclick=()=>setAddTab(t.dataset.at));
+document.getElementById('closeAdd').onclick=()=>document.getElementById('addModal').classList.remove('show');
+document.getElementById('addModal').addEventListener('click',e=>{if(e.target.id==='addModal')document.getElementById('addModal').classList.remove('show')});
+document.getElementById('btnAddBook').onclick=openAddModal;
+
+// API 키 모달
+document.getElementById('closeKey').onclick=()=>document.getElementById('keyModal').classList.remove('show');
+document.getElementById('keyModal').addEventListener('click',e=>{if(e.target.id==='keyModal')document.getElementById('keyModal').classList.remove('show')});
+document.getElementById('btnSaveKey').onclick=()=>{
+  const v=document.getElementById('ttbInput').value.trim();
+  if(v)localStorage.setItem(KEY_STORE,v);else localStorage.removeItem(KEY_STORE);
+  document.getElementById('keyModal').classList.remove('show');
+  updateApiNote();
+};
+
+// 필터 & 검색
+document.querySelectorAll('.filter-chip').forEach(c=>{
+  c.onclick=()=>{
+    activeFilter=c.dataset.f;
+    document.querySelectorAll('.filter-chip').forEach(x=>x.classList.toggle('on',x===c));
+    renderLibrary();
+  };
+});
+document.getElementById('searchInput').addEventListener('input',e=>{searchQ=e.target.value;renderLibrary()});
+
+// 초기화
+load(); mergeBooks(); renderLibrary();
+</script>
+</body>
+</html>
